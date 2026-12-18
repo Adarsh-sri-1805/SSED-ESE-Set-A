@@ -94,10 +94,10 @@ Enable the test temporarily and wait for the backend rollout:
 ```powershell
 kubectl -n bookstore set env deployment/backend ENABLE_ALERT_TEST=true
 kubectl -n bookstore rollout status deployment/backend
-kubectl -n bookstore exec deployment/backend -- node -e "setInterval(async()=>{await fetch('http://127.0.0.1:3000/__alert-test');await fetch('http://127.0.0.1:3000/__alert-test?error=true')},250)"
+kubectl -n bookstore exec deployment/backend -- node -e "let n=0; const t=setInterval(async()=>{await fetch('http://127.0.0.1:3000/__alert-test');await fetch('http://127.0.0.1:3000/__alert-test?error=true');n++},250);setTimeout(()=>{clearInterval(t);console.log('Completed pairs: '+n)},240000)"
 ```
 
-The test route responds only to pod-local loopback requests and is disabled by default. Observe Normal → Pending → Alerting in Grafana Alerting → Alert rules. Stop the generator with Ctrl+C, then disable with `kubectl -n bookstore set env deployment/backend ENABLE_ALERT_TEST=false`. Wait for Normal.
+The test route responds only to pod-local loopback requests and is disabled by default. Observe Normal → Pending → Alerting in Grafana Alerting → Alert rules. The generator stops automatically after four minutes. Disable the test when finished (or to stop it earlier) with `kubectl -n bookstore set env deployment/backend ENABLE_ALERT_TEST=false`. Wait up to five minutes for Normal as the rate window expires.
 
 ## Troubleshooting
 
@@ -134,7 +134,7 @@ Create the PR from the fork main branch to the instructor main branch: https://g
 - All three Prometheus targets UP (backend, cAdvisor and kube-state-metrics).
 - Required PromQL results during controlled traffic: 5.19 requests/s; status 200 = 748 and status 500 = 684; namespace CPU = 0.11258 cores. Measurements vary over time.
 - Dashboard CPU panel returned 0.01955 cores and ready backend Pod count returned 1 during verification. Grafana data source and four dashboard panel definitions verified through its API.
-- Actual Grafana alert observed Normal at 10:08:35 IST, Pending at 10:09:05 IST and Alerting at 10:11:05 IST, with healthy evaluation. Observed HTTP 5xx percentage during Pending was 45.92%. Rule evaluation interval 30 seconds and pending duration 120 seconds confirmed through Grafana API.
+- Actual Grafana alert observed Normal at 10:08:35 IST, Pending at 10:09:05 IST and Alerting at 10:11:05 IST, with healthy evaluation. Observed HTTP 5xx percentage during Pending was 45.92%. Rule evaluation interval 30 seconds and pending duration 120 seconds confirmed through Grafana API. The four-minute generator completed 958 request pairs; the test was disabled, returned HTTP 404, and Grafana recovered to Normal at 10:17:30 IST with healthy evaluation.
 - Optional Ingress and HPA manifests provided. This cluster has no ingress controller or metrics-server API. NodePort and cAdvisor satisfy application exposure and monitoring requirements.
 
 Screenshots must be captured manually as described in SCREENSHOT_GUIDE.md.

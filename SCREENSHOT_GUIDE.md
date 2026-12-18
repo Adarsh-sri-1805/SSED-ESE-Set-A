@@ -19,5 +19,5 @@ Run each command from the project directory. In each terminal using the local Ki
 12. Start `kubectl -n bookstore port-forward svc/grafana 3000:3000`; sign in admin / bookstore-demo. Capture the Prometheus data source.
 13. Open http://localhost:3000/d/online-bookstore/online-bookstore-monitoring; capture all four dashboard panels with data.
 14. Open Grafana Alerting → Alert rules → Bookstore High HTTP 5xx Error Rate. Capture condition, evaluation interval and pending period.
-15. Run the controlled generator in README. Capture Pending and Alerting states in Grafana. Stop the generator, disable the test, wait for Normal and capture recovery.
+15. Run the controlled generator in README. Capture Pending and Alerting states in Grafana. Allow the four-minute generator to finish, disable the test, wait for Normal and capture recovery.
 16. Capture the GitHub fork and PR pages after pushing and creating the PR.

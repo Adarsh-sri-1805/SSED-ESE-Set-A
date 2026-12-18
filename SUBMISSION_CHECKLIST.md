@@ -21,8 +21,10 @@ Tick items only after verification and evidence collection.
 | Q2 Evidence | 5 | README, screenshots and PR |
 | Total | 100 | |
 
-- [ ] Source code and configurations committed to fork.
-- [ ] Docker images pushed and links documented.
+- [x] Source code and configurations committed to fork.
+- [x] Docker images pushed and links documented.
 - [ ] All required screenshots captured.
 - [ ] Pull request created to original instructor repository.
 - [ ] Fork URL, PR URL, source and screenshots submitted on Moodle.
+
+Verified by live commands: all mandatory Q1 deployment checks and Q2 target, query, dashboard and alert checks passed. Capture the screenshots and complete PR/Moodle submission manually.

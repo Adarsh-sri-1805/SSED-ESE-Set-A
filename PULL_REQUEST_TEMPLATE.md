@@ -2,11 +2,11 @@
 
 - Name: [Your name]
 - University roll number: [Roll number]
-- Kubernetes environment: [Cluster/context]
-- Docker Hub images: [Registry links]
-- Application URL: [URL]
-- Prometheus URL: [URL]
-- Grafana URL: [URL]
+- Kubernetes environment: [Cluster/context: Kind v0.30.0 / Kubernetes v1.34.0 / kind-bookstore]
+- Docker Hub images: [Registry links: https://hub.docker.com/r/adarsh12082142/bookstore-frontend and https://hub.docker.com/r/adarsh12082142/bookstore-backend]
+- Application URL: [URL: http://localhost:30080]
+- Prometheus URL: [URL: http://localhost:9090]
+- Grafana URL: [URL: http://localhost:3000]
 
 ## Completed tasks
 
