@@ -1,6 +1,6 @@
 # Screenshot sequence
 
-Run each command from the project directory. Capture the real output after deployment. Save images in an evidence folder.
+Run each command from the project directory. In each terminal using the local Kind cluster, first run `$env:KUBECONFIG = (Resolve-Path .local/kubeconfig).Path`. Capture the real output after deployment. Save images in an evidence folder.
 
 1. Docker image build/tag evidence: `docker images`; show both application images. Open both Docker Hub repository pages showing tag 1.0 after push.
 2. Kubernetes pods: `kubectl get pods -n bookstore -o wide` showing Running and Ready.
@@ -8,9 +8,9 @@ Run each command from the project directory. Capture the real output after deplo
 4. Storage: `kubectl get pvc -n bookstore` showing Bound.
 5. Configuration: `kubectl get configmap,secret -n bookstore` showing resource names. Avoid displaying secret values.
 6. Probes and resources: `kubectl describe deployment backend -n bookstore`; capture requests, limits and probes.
-7. Start `kubectl -n bookstore port-forward svc/frontend 8080:80`. Open http://localhost:8080 and capture the catalogue.
+7. Open http://localhost:30080 and capture the catalogue.
 8. Click Place demo order on a book and capture the successful message.
-9. Start `kubectl -n bookstore port-forward svc/backend 3001:3000`; open http://localhost:3001/metrics and capture HTTP counters and process metrics.
+9. Open http://localhost:30080/metrics and capture HTTP counters and process metrics.
 10. Start `kubectl -n bookstore port-forward svc/prometheus 9090:9090`; open http://localhost:9090/targets and capture backend UP and other scrape jobs.
 11. At http://localhost:9090/query execute and capture each query separately:
     - `sum(rate(http_requests_total[5m]))`

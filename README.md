@@ -4,7 +4,7 @@ React/Vite → Nginx frontend → Express backend → PostgreSQL PVC. Prometheus
 
 ## Prerequisites
 
-Docker Desktop with Linux containers, Kubernetes enabled, kubectl, Git, and a Docker Hub account. Verify with `docker info` and `kubectl get nodes`.
+Docker Desktop with Linux containers, a Kubernetes cluster (Kind or Docker Desktop), kubectl, Git, and a Docker Hub account. Verify with `docker info` and `kubectl get nodes`.
 
 ## Build and publish
 
@@ -13,7 +13,7 @@ In PowerShell, from this directory:
 ```powershell
 docker build -t bookstore-backend:1.0 ./backend
 docker build -t bookstore-frontend:1.0 ./frontend
-$registry = Read-Host 'Docker Hub username'
+$registry = 'adarsh12082142'
 docker login
 docker tag bookstore-backend:1.0 "$registry/bookstore-backend:1.0"
 docker tag bookstore-frontend:1.0 "$registry/bookstore-frontend:1.0"
@@ -21,38 +21,45 @@ docker push "$registry/bookstore-backend:1.0"
 docker push "$registry/bookstore-frontend:1.0"
 ```
 
-Registry links: https://hub.docker.com/r/<username>/bookstore-backend and https://hub.docker.com/r/<username>/bookstore-frontend.
+Registry links: https://hub.docker.com/r/adarsh12082142/bookstore-backend and https://hub.docker.com/r/adarsh12082142/bookstore-frontend.
 
 ## Deploy
+
+For this Windows deployment use Kind. To recreate the local cluster from scratch, install Kind and run `kind create cluster --name bookstore --config k8s/kind-config.yaml --kubeconfig .local/kubeconfig` after creating the `.local` directory. If using the existing local Kind cluster, set the kubeconfig in each PowerShell terminal first:
+
+```powershell
+$env:KUBECONFIG = (Resolve-Path .local/kubeconfig).Path
+kubectl get nodes
+```
+
+
 
 ```powershell
 kubectl apply -f k8s/00-namespace.yaml
 Get-ChildItem k8s/0[1-6]*.yaml | ForEach-Object { kubectl apply -f $_.FullName }
-kubectl -n bookstore set image deployment/backend backend="$registry/bookstore-backend:1.0"
-kubectl -n bookstore set image deployment/frontend frontend="$registry/bookstore-frontend:1.0"
 kubectl apply -f monitoring/resources.json
 kubectl -n bookstore get pods,svc,pvc
 ```
 
-For a local cluster sharing Docker images, omit the two set-image commands. Optional: apply k8s/07-ingress.yaml if an nginx ingress controller is installed and k8s/08-hpa.yaml if metrics-server is available.
+The manifests already reference the published Docker Hub images. Optional: apply k8s/07-ingress.yaml if an nginx ingress controller is installed and k8s/08-hpa.yaml if metrics-server is available.
 
 Local demo credentials in the example Secret are disposable. Replace them for any non-demo installation.
 
-Application: http://localhost:30080 (Docker Desktop NodePort). If unavailable, run the following in separate terminals:
+Application: http://localhost:30080 (Kind NodePort). If unavailable, run the following in separate terminals:
 
 ```powershell
-kubectl -n bookstore port-forward svc/frontend 8080:80
+kubectl -n bookstore port-forward svc/frontend 8082:80
 kubectl -n bookstore port-forward svc/prometheus 9090:9090
 kubectl -n bookstore port-forward svc/grafana 3000:3000
 kubectl -n bookstore port-forward svc/backend 3001:3000
 ```
 
-- Application: http://localhost:8080
-- Backend metrics: http://localhost:3001/metrics
+- Application: http://localhost:30080 (fallback http://localhost:8082)
+- Backend metrics: http://localhost:30080/metrics (or http://localhost:3001/metrics with backend port-forward)
 - Prometheus: http://localhost:9090
 - Grafana: http://localhost:3000 (admin / bookstore-demo)
 
-Open the application, verify both seeded books appear, and place a demo order. Optional Compose verification: `docker compose up --build -d`, visit http://localhost:8080, then `docker compose down`.
+Open the application, verify both seeded books appear, and place a demo order. Optional Compose verification: `docker compose up --build -d`, visit http://localhost:8081, then `docker compose down`.
 
 ## PromQL
 
@@ -111,3 +118,23 @@ kubectl delete clusterrolebinding bookstore-monitor
 ```
 
 Deleting the namespace removes its PVC and may delete stored demo data. See QUESTION_PAPER.md, SCREENSHOT_GUIDE.md and SUBMISSION_CHECKLIST.md.
+
+## GitHub submission
+
+Fork: https://github.com/Adarsh-sri-1805/SSED-ESE-Set-A
+
+Create the PR from the fork main branch to the instructor main branch: https://github.com/atindeRR/SSED-ESE-Set-A/compare/main...Adarsh-sri-1805:SSED-ESE-Set-A:main?expand=1 . Fill in name and roll number using PULL_REQUEST_TEMPLATE.md and attach screenshots. Submit fork and PR URLs on Moodle.
+
+## Verified deployment results (18 December 2026)
+
+- Kind v0.30.0, Kubernetes v1.34.0, context `kind-bookstore`.
+- All six Pods Running and Ready; PostgreSQL 1 GiB PVC Bound.
+- Both Docker Hub image tags verified remotely.
+- Application homepage HTTP 200, catalogue returned two seeded books, demo order `ORD-1797568617884` accepted through Kubernetes.
+- All three Prometheus targets UP (backend, cAdvisor and kube-state-metrics).
+- Required PromQL results during controlled traffic: 5.19 requests/s; status 200 = 748 and status 500 = 684; namespace CPU = 0.11258 cores. Measurements vary over time.
+- Dashboard CPU panel returned 0.01955 cores and ready backend Pod count returned 1 during verification. Grafana data source and four dashboard panel definitions verified through its API.
+- Actual Grafana alert observed Normal at 10:08:35 IST, Pending at 10:09:05 IST and Alerting at 10:11:05 IST, with healthy evaluation. Observed HTTP 5xx percentage during Pending was 45.92%. Rule evaluation interval 30 seconds and pending duration 120 seconds confirmed through Grafana API.
+- Optional Ingress and HPA manifests provided. This cluster has no ingress controller or metrics-server API. NodePort and cAdvisor satisfy application exposure and monitoring requirements.
+
+Screenshots must be captured manually as described in SCREENSHOT_GUIDE.md.

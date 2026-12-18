@@ -12,7 +12,7 @@
           "title": "Bookstore High HTTP 5xx Error Rate",
           "condition": "C",
           "for": "2m",
-          "noDataState": "Normal",
+          "noDataState": "OK",
           "execErrState": "Error",
           "data": [
             {
